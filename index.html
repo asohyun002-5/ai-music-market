@@ -132,8 +132,14 @@ html, body {
   flex-direction: column;
   gap: 10px;
 }
+.search-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
 .search {
-  width: 100%;
+  flex: 1;
+  min-width: 0;
   min-height: 46px;
   border-radius: 14px;
   border: 1px solid var(--line);
@@ -142,6 +148,113 @@ html, body {
   padding: 0 14px;
   font-family: inherit;
   font-size: 14.5px;
+}
+.view-toggle {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  flex: 0 0 auto;
+}
+.vbtn {
+  min-height: 36px;
+  padding: 0 11px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.vbtn.active {
+  background: var(--amber);
+  color: #111216;
+}
+
+/* Compact Track List View */
+.track-table {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  overflow: hidden;
+  margin-top: 8px;
+}
+.t-row {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  transition: background 0.14s;
+}
+.t-row:last-child { border-bottom: none; }
+.t-row:hover { background: rgba(232, 176, 90, 0.05); }
+.t-idx {
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.t-main {
+  min-width: 0;
+  cursor: pointer;
+}
+.t-name {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.t-meta {
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 1px;
+}
+.t-genre {
+  color: var(--amber);
+  font-weight: 600;
+}
+.t-dur {
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.t-play {
+  min-width: 40px;
+  min-height: 40px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+.t-play.ready {
+  background: var(--amber);
+  border-color: var(--amber);
+  color: #111216;
+}
+.t-play:disabled {
+  opacity: 0.45;
+  cursor: default;
 }
 .search:focus { outline: none; border-color: var(--amber); }
 .filters {
@@ -359,7 +472,13 @@ html, body {
   </section>
 
   <div class="controls">
-    <input id="search" class="search" type="search" placeholder="곡 제목 · 장르 · 분위기 검색">
+    <div class="search-row">
+      <input id="search" class="search" type="search" placeholder="곡 제목 · 장르 · 분위기 검색">
+      <div class="view-toggle" role="group" aria-label="보기 방식">
+        <button type="button" class="vbtn active" data-view="list">목록</button>
+        <button type="button" class="vbtn" data-view="grid">카드</button>
+      </div>
+    </div>
     <div class="filters" role="tablist" aria-label="장르 필터">
       <button type="button" class="chip active" data-genre="all">전체</button>
       <button type="button" class="chip" data-genre="발라드">발라드</button>
@@ -371,7 +490,7 @@ html, body {
     </div>
   </div>
 
-  <main id="grid" class="grid"></main>
+  <main id="catalog-root"></main>
 
   <footer class="footer">
     AI MUSIC MARKET · Curated AI Audio Showcase<br>
@@ -422,6 +541,7 @@ const GENRE_ART = {
 let TRACKS = [];
 let activeGenre = "all";
 let searchQuery = "";
+let viewMode = "list";
 let currentSrc = "";
 
 const audioEl = document.getElementById("audio");
@@ -470,40 +590,63 @@ function render() {
     return gOk && qOk;
   });
 
-  const grid = document.getElementById("grid");
+  const root = document.getElementById("catalog-root");
   if (!list.length) {
-    grid.innerHTML = `<div class="empty">조건에 맞는 곡이 없습니다.</div>`;
+    root.innerHTML = `<div class="grid"><div class="empty">조건에 맞는 곡이 없습니다.</div></div>`;
     return;
   }
-  grid.innerHTML = list.map(t => {
-    const playing = Boolean(t.audio) && currentSrc === t.audio && !audioEl.paused;
-    return `
-      <article class="card">
-        <div class="art" data-open="${esc(t.id)}">
-          ${makeArt(t, "c")}
-          <span class="badge">${esc(t.genre)}</span>
-          <span class="dur">${esc(t.duration || "준비 중")}</span>
-        </div>
-        <div class="body">
-          <div class="mood">${esc(t.mood || "AI 큐레이션")}</div>
-          <h3 class="title">${esc(t.title)}</h3>
-          <p class="desc">${esc(t.desc || "")}</p>
-          <div class="actions">
-            ${t.audio
-              ? `<button type="button" class="btn btn-primary" data-play="${esc(t.audio)}" data-title="${esc(t.title)}" data-sub="${esc(t.genre)}">${playing ? "❚❚ 정지" : "▶ 듣기"}</button>`
-              : (t.link
-                  ? `<a class="btn btn-primary" href="${esc(t.link)}" target="_blank" rel="noopener">외부 감상</a>`
-                  : `<button type="button" class="btn btn-primary" disabled>음원 준비 중</button>`)
-            }
-            <button type="button" class="btn" data-open="${esc(t.id)}">상세</button>
-          </div>
-        </div>
-      </article>
-    `;
-  }).join("");
 
-  grid.querySelectorAll("[data-open]").forEach(el => el.addEventListener("click", () => openModal(el.dataset.open)));
-  grid.querySelectorAll("[data-play]").forEach(btn => btn.addEventListener("click", () => playAudio(btn.dataset.play, btn.dataset.title, btn.dataset.sub)));
+  if (viewMode === "list") {
+    root.innerHTML = `<div class="track-table">${list.map((t, idx) => {
+      const playing = Boolean(t.audio) && currentSrc === t.audio && !audioEl.paused;
+      const playCtrl = t.audio
+        ? `<button type="button" class="t-play ready" data-play="${esc(t.audio)}" data-title="${esc(t.title)}" data-sub="${esc(t.genre)}" aria-label="재생">${playing ? "❚❚" : "▶"}</button>`
+        : (t.link
+            ? `<a class="t-play ready" href="${esc(t.link)}" target="_blank" rel="noopener" aria-label="외부 감상">↗</a>`
+            : `<button type="button" class="t-play" disabled aria-label="음원 준비 중">—</button>`);
+      return `
+        <div class="t-row">
+          <div class="t-idx">${idx + 1}</div>
+          <div class="t-main" data-open="${esc(t.id)}">
+            <div class="t-name">${esc(t.title)}</div>
+            <div class="t-meta"><span class="t-genre">${esc(t.genre)}</span> · ${esc(t.mood || "AI 큐레이션")}</div>
+          </div>
+          <div class="t-dur">${esc(t.duration || "준비 중")}</div>
+          ${playCtrl}
+        </div>
+      `;
+    }).join("")}</div>`;
+  } else {
+    root.innerHTML = `<div class="grid">${list.map(t => {
+      const playing = Boolean(t.audio) && currentSrc === t.audio && !audioEl.paused;
+      return `
+        <article class="card">
+          <div class="art" data-open="${esc(t.id)}">
+            ${makeArt(t, "c")}
+            <span class="badge">${esc(t.genre)}</span>
+            <span class="dur">${esc(t.duration || "준비 중")}</span>
+          </div>
+          <div class="body">
+            <div class="mood">${esc(t.mood || "AI 큐레이션")}</div>
+            <h3 class="title">${esc(t.title)}</h3>
+            <p class="desc">${esc(t.desc || "")}</p>
+            <div class="actions">
+              ${t.audio
+                ? `<button type="button" class="btn btn-primary" data-play="${esc(t.audio)}" data-title="${esc(t.title)}" data-sub="${esc(t.genre)}">${playing ? "❚❚ 정지" : "▶ 듣기"}</button>`
+                : (t.link
+                    ? `<a class="btn btn-primary" href="${esc(t.link)}" target="_blank" rel="noopener">외부 감상</a>`
+                    : `<button type="button" class="btn btn-primary" disabled>음원 준비 중</button>`)
+              }
+              <button type="button" class="btn" data-open="${esc(t.id)}">상세</button>
+            </div>
+          </div>
+        </article>
+      `;
+    }).join("")}</div>`;
+  }
+
+  root.querySelectorAll("[data-open]").forEach(el => el.addEventListener("click", () => openModal(el.dataset.open)));
+  root.querySelectorAll("[data-play]").forEach(btn => btn.addEventListener("click", () => playAudio(btn.dataset.play, btn.dataset.title, btn.dataset.sub)));
 }
 
 function openModal(id) {
@@ -557,6 +700,14 @@ audioEl.addEventListener("pause", syncPlayer);
 audioEl.addEventListener("ended", () => { pFill.style.width = "100%"; syncPlayer(); });
 audioEl.addEventListener("timeupdate", () => { if (audioEl.duration > 0) pFill.style.width = Math.min(100, (audioEl.currentTime / audioEl.duration) * 100) + "%"; });
 
+document.querySelectorAll(".vbtn").forEach(vb => {
+  vb.addEventListener("click", () => {
+    document.querySelectorAll(".vbtn").forEach(b => b.classList.remove("active"));
+    vb.classList.add("active");
+    viewMode = vb.dataset.view;
+    render();
+  });
+});
 document.querySelectorAll(".chip").forEach(ch => {
   ch.addEventListener("click", () => {
     document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
