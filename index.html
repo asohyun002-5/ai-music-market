@@ -126,6 +126,31 @@ html, body {
 }
 .stat span { font-size: 13px; color: var(--muted); }
 
+.mail-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid var(--amber);
+  background: var(--amber);
+  color: #111216;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.mail-cta:hover { filter: brightness(1.06); }
+.mail-cta svg { flex: 0 0 auto; }
+.mail-cta-note {
+  display: block;
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
 .controls {
   margin: 18px 0 14px;
   display: flex;
@@ -435,6 +460,22 @@ html, body {
   color: var(--muted);
   line-height: 1.65;
 }
+.footer-mail {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 12px;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: rgba(232, 176, 90, 0.08);
+  color: var(--amber);
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.footer-mail:hover { background: rgba(232, 176, 90, 0.16); }
 </style>
 </head>
 <body>
@@ -458,9 +499,14 @@ html, body {
       <p>운영자가 직접 엄선해 등록한 AI 음악 큐레이션 마켓입니다. 방문자는 가입 없이 장르별로 탐색하고 자유롭게 감상할 수 있습니다.</p>
       <div class="stats">
         <div class="stat"><strong id="stat-total">0</strong><span>등록 트랙</span></div>
-        <div class="stat"><strong>6</strong><span>장르</span></div>
+        <div class="stat"><strong id="stat-genres">0</strong><span>장르</span></div>
         <div class="stat"><strong>Free</strong><span>자유 감상</span></div>
       </div>
+      <a class="mail-cta" href="mailto:blstargg@gmail.com?subject=%5BAI%20MUSIC%20MARKET%5D%20%EA%B3%A1%20%EB%93%B1%EB%A1%9D%20%EC%8B%A0%EC%B2%AD%20%EB%B0%8F%20%EB%AC%B8%EC%9D%98" aria-label="곡 등록 신청 및 문의 이메일 보내기">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2.5"/><path d="M2.5 6.5 12 13l9.5-6.5"/></svg>
+        곡 등록 신청 · 문의
+      </a>
+      <span class="mail-cta-note">새 곡 등록 신청과 제안은 이메일로 받습니다.</span>
     </div>
     <svg class="hero-art" width="112" height="112" viewBox="0 0 112 112" fill="none" aria-hidden="true">
       <circle cx="56" cy="56" r="53" fill="#0B0C10" stroke="#E8B05A" stroke-opacity="0.45" stroke-width="1.5"/>
@@ -493,6 +539,10 @@ html, body {
   <main id="catalog-root"></main>
 
   <footer class="footer">
+    <a class="footer-mail" href="mailto:blstargg@gmail.com?subject=%5BAI%20MUSIC%20MARKET%5D%20%EA%B3%A1%20%EB%93%B1%EB%A1%9D%20%EC%8B%A0%EC%B2%AD%20%EB%B0%8F%20%EB%AC%B8%EC%9D%98" aria-label="곡 등록 신청 및 문의 이메일 보내기">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2.5"/><path d="M2.5 6.5 12 13l9.5-6.5"/></svg>
+      곡 등록 신청 · 문의 · blstargg@gmail.com
+    </a><br>
     AI MUSIC MARKET · Curated AI Audio Showcase<br>
     본 사이트는 감상 및 소개 전용이며, 금전 투자 모집이나 수익 배분 기능을 제공하지 않습니다.
   </footer>
@@ -583,6 +633,7 @@ function makeArt(t, prefix) {
 
 function render() {
   document.getElementById("stat-total").textContent = String(TRACKS.length);
+  document.getElementById("stat-genres").textContent = String(new Set(TRACKS.map(t => t.genre).filter(Boolean)).size);
   const q = searchQuery.trim().toLowerCase();
   const list = TRACKS.filter(t => {
     const gOk = activeGenre === "all" || t.genre === activeGenre;
