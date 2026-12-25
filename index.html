@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>AI MUSIC MARKET — AI 음악 큐레이션 · 감상 마켓</title>
+<meta name="description" content="발라드, 록, 로파이, 시네마틱, 어쿠스틱, 일렉트로닉 등 다양한 장르의 AI 음악을 한곳에서 탐색하고 감상하는 AI MUSIC MARKET입니다.">
+<meta name="keywords" content="AI MUSIC MARKET, AI 음악, AI 뮤직, 음악 감상, 발라드, 록, 로파이, 시네마틱, BGM">
+<meta property="og:type" content="website">
+<meta property="og:title" content="AI MUSIC MARKET — AI 음악 큐레이션 · 감상 마켓">
+<meta property="og:description" content="운영자가 엄선해 등록한 다양한 장르의 AI 음악을 자유롭게 골라 감상하세요.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AI MUSIC MARKET">
+<meta name="twitter:description" content="다양한 장르의 AI 음악을 한곳에서 탐색하고 감상하는 독립 AI 음악 마켓.">
+<meta name="robots" content="index, follow">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "AI MUSIC MARKET",
+  "description": "다양한 장르의 AI 음악을 소개하고 감상할 수 있는 큐레이션 마켓",
+  "inLanguage": "ko"
+}
+</script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root {
+  --bg: #0B0C10;
+  --surface: #14161E;
+  --surface-2: #1C1F2A;
+  --line: rgba(245, 242, 234, 0.10);
+  --line-strong: rgba(232, 176, 90, 0.38);
+  --text: #F5F2EA;
+  --muted: #A4A198;
+  --amber: #E8B05A;
+  --safe-bottom: max(20px, env(safe-area-inset-bottom));
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+
+.wrap {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 18px 16px calc(104px + var(--safe-bottom));
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 2px 16px;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.logo h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+.listen-badge {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--amber);
+  border: 1px solid var(--line-strong);
+  background: rgba(232, 176, 90, 0.1);
+  padding: 6px 12px;
+  border-radius: 999px;
+}
+
+.hero {
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 86% 22%, rgba(232, 176, 90, 0.20), transparent 45%),
+    radial-gradient(circle at 12% 88%, rgba(92, 134, 214, 0.14), transparent 45%),
+    linear-gradient(150deg, #161822 0%, #0E1016 100%);
+  padding: 28px 24px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 18px;
+  align-items: center;
+}
+@media (max-width: 600px) {
+  .hero { grid-template-columns: 1fr; padding: 22px 18px; }
+  .hero-art { display: none; }
+}
+.hero h2 {
+  margin: 0;
+  font-size: clamp(22px, 4.5vw, 32px);
+  font-weight: 700;
+  line-height: 1.25;
+}
+.hero p {
+  margin: 10px 0 0;
+  font-size: 14.5px;
+  color: var(--muted);
+  max-width: 580px;
+}
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.stat strong {
+  font-size: 20px;
+  color: var(--amber);
+  margin-right: 6px;
+}
+.stat span { font-size: 13px; color: var(--muted); }
+
+.controls {
+  margin: 18px 0 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.search {
+  width: 100%;
+  min-height: 46px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  padding: 0 14px;
+  font-family: inherit;
+  font-size: 14.5px;
+}
+.search:focus { outline: none; border-color: var(--amber); }
+.filters {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+.filters::-webkit-scrollbar { display: none; }
+.chip {
+  flex: 0 0 auto;
+  min-height: 40px;
+  padding: 0 15px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.chip.active {
+  background: var(--amber);
+  color: #111216;
+  border-color: var(--amber);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  margin-top: 8px;
+}
+@media (min-width: 640px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 960px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: border-color 0.16s;
+}
+.card:hover { border-color: var(--line-strong); }
+.art {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  cursor: pointer;
+}
+.art svg, .art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  background: rgba(11,12,16,0.74);
+  border: 1px solid rgba(255,255,255,0.18);
+  backdrop-filter: blur(8px);
+}
+.dur {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  background: rgba(11,12,16,0.76);
+  color: var(--amber);
+}
+.body {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+.mood { font-size: 12.5px; color: var(--amber); font-weight: 600; }
+.title { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.25; }
+.desc { margin: 2px 0 0; font-size: 13px; color: var(--muted); flex: 1; }
+.actions { display: flex; gap: 8px; margin-top: 10px; }
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  flex: 1;
+}
+.btn-primary { background: var(--amber); color: #111216; border-color: var(--amber); }
+.btn-primary:disabled { background: var(--surface-2); border-color: var(--line); color: var(--muted); cursor: default; }
+
+.empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 40px 20px;
+  border: 1px dashed var(--line);
+  border-radius: 18px;
+  color: var(--muted);
+}
+
+.modal-bg {
+  position: fixed;
+  inset: 0;
+  background: rgba(5,6,9,0.8);
+  backdrop-filter: blur(5px);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 40;
+}
+@media (min-width: 640px) { .modal-bg { align-items: center; padding: 20px; } }
+.modal-bg.open { display: flex; }
+.modal {
+  width: 100%;
+  max-width: 520px;
+  background: #14161E;
+  border: 1px solid var(--line-strong);
+  border-radius: 22px 22px 0 0;
+  padding: 18px 18px calc(22px + var(--safe-bottom));
+}
+@media (min-width: 640px) { .modal { border-radius: 22px; padding: 20px; } }
+.modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.modal-head h2 { margin: 0; font-size: 20px; }
+.close-btn {
+  min-width: 44px; min-height: 44px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--text); font-size: 18px; cursor: pointer;
+}
+.modal-art { border-radius: 14px; overflow: hidden; aspect-ratio: 16 / 9; border: 1px solid var(--line); }
+.modal-art svg, .modal-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.player {
+  position: fixed;
+  left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom));
+  max-width: 1056px; margin: 0 auto;
+  background: rgba(18,20,27,0.96);
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
+  padding: 10px 12px;
+  display: none; align-items: center; gap: 10px;
+  z-index: 60; backdrop-filter: blur(12px);
+  box-shadow: 0 12px 32px rgba(0,0,0,0.55);
+}
+.player.open { display: flex; }
+.disc { width: 38px; height: 38px; flex: 0 0 auto; }
+.disc.spin { animation: spin 4s linear infinite; }
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.p-info { flex: 1; min-width: 0; }
+.p-title { font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.p-sub { font-size: 11.5px; color: var(--amber); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.p-prog { width: 100%; height: 4px; background: rgba(255,255,255,0.12); border-radius: 99px; margin-top: 5px; overflow: hidden; }
+.p-fill { height: 100%; width: 0%; background: var(--amber); }
+.p-btn { min-width: 44px; min-height: 44px; border-radius: 999px; border: none; background: var(--amber); color: #111216; font-weight: 700; font-size: 15px; cursor: pointer; }
+.p-x { min-width: 38px; min-height: 38px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--muted); font-size: 16px; cursor: pointer; }
+
+.footer {
+  margin-top: 28px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.65;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <div class="logo">
+      <svg width="30" height="30" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <circle cx="32" cy="32" r="29" fill="#14161E" stroke="#E8B05A" stroke-width="2.5"/>
+        <circle cx="32" cy="32" r="19" stroke="#F5F2EA" stroke-opacity="0.22" stroke-width="1.2"/>
+        <circle cx="32" cy="32" r="10" fill="#E8B05A"/>
+        <circle cx="32" cy="32" r="3" fill="#0B0C10"/>
+      </svg>
+      <h1>AI MUSIC MARKET</h1>
+    </div>
+    <span class="listen-badge">감상 전용</span>
+  </header>
+
+  <section class="hero">
+    <div>
+      <h2>다양한 장르의 AI 음악을 한곳에서 고르고 감상하세요</h2>
+      <p>운영자가 직접 엄선해 등록한 AI 음악 큐레이션 마켓입니다. 방문자는 가입 없이 장르별로 탐색하고 자유롭게 감상할 수 있습니다.</p>
+      <div class="stats">
+        <div class="stat"><strong id="stat-total">0</strong><span>등록 트랙</span></div>
+        <div class="stat"><strong>6</strong><span>장르</span></div>
+        <div class="stat"><strong>Free</strong><span>자유 감상</span></div>
+      </div>
+    </div>
+    <svg class="hero-art" width="112" height="112" viewBox="0 0 112 112" fill="none" aria-hidden="true">
+      <circle cx="56" cy="56" r="53" fill="#0B0C10" stroke="#E8B05A" stroke-opacity="0.45" stroke-width="1.5"/>
+      <circle cx="56" cy="56" r="41" stroke="#F5F2EA" stroke-opacity="0.14"/>
+      <circle cx="56" cy="56" r="29" stroke="#F5F2EA" stroke-opacity="0.14"/>
+      <circle cx="56" cy="56" r="17" fill="#E8B05A"/>
+      <circle cx="56" cy="56" r="5" fill="#0B0C10"/>
+    </svg>
+  </section>
+
+  <div class="controls">
+    <input id="search" class="search" type="search" placeholder="곡 제목 · 장르 · 분위기 검색">
+    <div class="filters" role="tablist" aria-label="장르 필터">
+      <button type="button" class="chip active" data-genre="all">전체</button>
+      <button type="button" class="chip" data-genre="발라드">발라드</button>
+      <button type="button" class="chip" data-genre="록">록 / 얼터너티브</button>
+      <button type="button" class="chip" data-genre="로파이">로파이 / 칠</button>
+      <button type="button" class="chip" data-genre="시네마틱">시네마틱 / OST</button>
+      <button type="button" class="chip" data-genre="어쿠스틱">어쿠스틱</button>
+      <button type="button" class="chip" data-genre="일렉트로닉">일렉트로닉</button>
+    </div>
+  </div>
+
+  <main id="grid" class="grid"></main>
+
+  <footer class="footer">
+    AI MUSIC MARKET · Curated AI Audio Showcase<br>
+    본 사이트는 감상 및 소개 전용이며, 금전 투자 모집이나 수익 배분 기능을 제공하지 않습니다.
+  </footer>
+</div>
+
+<div id="modal-bg" class="modal-bg" role="dialog" aria-modal="true" aria-labelledby="m-title">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="m-title">곡 상세</h2>
+      <button type="button" id="m-close" class="close-btn" aria-label="닫기">×</button>
+    </div>
+    <div id="m-art" class="modal-art"></div>
+    <p id="m-meta" style="margin:12px 0 4px;font-size:13px;color:#E8B05A;font-weight:600;"></p>
+    <p id="m-desc" style="margin:0;font-size:14px;color:#D8D4C9;"></p>
+    <div id="m-actions" class="actions" style="margin-top:16px;"></div>
+  </div>
+</div>
+
+<div id="player" class="player" aria-live="polite">
+  <svg id="p-disc" class="disc" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+    <circle cx="32" cy="32" r="29" fill="#0B0C10" stroke="#E8B05A" stroke-opacity="0.7" stroke-width="2"/>
+    <circle cx="32" cy="32" r="19" stroke="#F5F2EA" stroke-opacity="0.2" stroke-width="1"/>
+    <circle cx="32" cy="32" r="9" fill="#E8B05A"/>
+    <circle cx="32" cy="32" r="3" fill="#0B0C10"/>
+  </svg>
+  <div class="p-info">
+    <div id="p-title" class="p-title">재생 대기</div>
+    <div id="p-sub" class="p-sub">AI MUSIC MARKET</div>
+    <div class="p-prog"><div id="p-fill" class="p-fill"></div></div>
+  </div>
+  <button type="button" id="p-toggle" class="p-btn" aria-label="재생/일시정지">❚❚</button>
+  <button type="button" id="p-close" class="p-x" aria-label="닫기">×</button>
+</div>
+<audio id="audio" preload="none"></audio>
+
+<script>
+const GENRE_ART = {
+  "발라드": ["#1B263B", "#415A77", "#E8B05A"],
+  "록": ["#2B1215", "#7F1D1D", "#F59E0B"],
+  "로파이": ["#1E1B2E", "#4C3B6E", "#D4A373"],
+  "시네마틱": ["#0F2027", "#2C5364", "#9AD1D4"],
+  "어쿠스틱": ["#232219", "#5B4E34", "#E2B86B"],
+  "일렉트로닉": ["#0E132B", "#2D1E5F", "#5EEAD4"]
+};
+
+let TRACKS = [];
+let activeGenre = "all";
+let searchQuery = "";
+let currentSrc = "";
+
+const audioEl = document.getElementById("audio");
+const player = document.getElementById("player");
+const pDisc = document.getElementById("p-disc");
+const pTitle = document.getElementById("p-title");
+const pSub = document.getElementById("p-sub");
+const pFill = document.getElementById("p-fill");
+const pToggle = document.getElementById("p-toggle");
+
+function esc(s) {
+  return String(s || "").replace(/[&<>"']/g, ch => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+  }[ch]));
+}
+
+function makeArt(t, prefix) {
+  if (t.cover) return `<img src="${esc(t.cover)}" alt="${esc(t.title)} 커버">`;
+  const c = GENRE_ART[t.genre] || ["#1B2030", "#333C55", "#E8B05A"];
+  const gid = "g_" + prefix + "_" + String(t.id).replace(/[^a-zA-Z0-9]/g, "");
+  return `
+    <svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c[0]}"/><stop offset="100%" stop-color="${c[1]}"/></linearGradient></defs>
+      <rect width="320" height="200" fill="url(#${gid})"/>
+      <circle cx="236" cy="100" r="68" fill="#0B0C10" fill-opacity="0.78" stroke="${c[2]}" stroke-opacity="0.55" stroke-width="1.5"/>
+      <circle cx="236" cy="100" r="46" stroke="#F5F2EA" stroke-opacity="0.16"/>
+      <circle cx="236" cy="100" r="28" stroke="#F5F2EA" stroke-opacity="0.16"/>
+      <circle cx="236" cy="100" r="14" fill="${c[2]}"/>
+      <circle cx="236" cy="100" r="4" fill="#0B0C10"/>
+      <g opacity="0.55" stroke="${c[2]}" stroke-width="3" stroke-linecap="round">
+        <line x1="28" y1="110" x2="28" y2="90"/><line x1="40" y1="126" x2="40" y2="74"/>
+        <line x1="52" y1="118" x2="52" y2="82"/><line x1="64" y1="138" x2="64" y2="62"/>
+        <line x1="76" y1="122" x2="76" y2="78"/><line x1="88" y1="112" x2="88" y2="88"/>
+        <line x1="100" y1="132" x2="100" y2="68"/><line x1="112" y1="116" x2="112" y2="84"/>
+      </g>
+    </svg>
+  `;
+}
+
+function render() {
+  document.getElementById("stat-total").textContent = String(TRACKS.length);
+  const q = searchQuery.trim().toLowerCase();
+  const list = TRACKS.filter(t => {
+    const gOk = activeGenre === "all" || t.genre === activeGenre;
+    const qOk = !q || (t.title + " " + t.genre + " " + (t.mood || "") + " " + (t.desc || "")).toLowerCase().includes(q);
+    return gOk && qOk;
+  });
+
+  const grid = document.getElementById("grid");
+  if (!list.length) {
+    grid.innerHTML = `<div class="empty">조건에 맞는 곡이 없습니다.</div>`;
+    return;
+  }
+  grid.innerHTML = list.map(t => {
+    const playing = Boolean(t.audio) && currentSrc === t.audio && !audioEl.paused;
+    return `
+      <article class="card">
+        <div class="art" data-open="${esc(t.id)}">
+          ${makeArt(t, "c")}
+          <span class="badge">${esc(t.genre)}</span>
+          <span class="dur">${esc(t.duration || "준비 중")}</span>
+        </div>
+        <div class="body">
+          <div class="mood">${esc(t.mood || "AI 큐레이션")}</div>
+          <h3 class="title">${esc(t.title)}</h3>
+          <p class="desc">${esc(t.desc || "")}</p>
+          <div class="actions">
+            ${t.audio
+              ? `<button type="button" class="btn btn-primary" data-play="${esc(t.audio)}" data-title="${esc(t.title)}" data-sub="${esc(t.genre)}">${playing ? "❚❚ 정지" : "▶ 듣기"}</button>`
+              : (t.link
+                  ? `<a class="btn btn-primary" href="${esc(t.link)}" target="_blank" rel="noopener">외부 감상</a>`
+                  : `<button type="button" class="btn btn-primary" disabled>음원 준비 중</button>`)
+            }
+            <button type="button" class="btn" data-open="${esc(t.id)}">상세</button>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join("");
+
+  grid.querySelectorAll("[data-open]").forEach(el => el.addEventListener("click", () => openModal(el.dataset.open)));
+  grid.querySelectorAll("[data-play]").forEach(btn => btn.addEventListener("click", () => playAudio(btn.dataset.play, btn.dataset.title, btn.dataset.sub)));
+}
+
+function openModal(id) {
+  const t = TRACKS.find(x => String(x.id) === String(id));
+  if (!t) return;
+  document.getElementById("m-title").textContent = t.title;
+  document.getElementById("m-art").innerHTML = makeArt(t, "m");
+  document.getElementById("m-meta").textContent = `${t.genre} · ${t.mood || "큐레이션"} · ${t.duration || "준비 중"}`;
+  document.getElementById("m-desc").textContent = t.desc || "";
+  const act = document.getElementById("m-actions");
+  const btns = [];
+  if (t.audio) btns.push(`<button type="button" class="btn btn-primary" id="m-play">▶ 바로 듣기</button>`);
+  if (t.link) btns.push(`<a class="btn ${t.audio ? "" : "btn-primary"}" href="${esc(t.link)}" target="_blank" rel="noopener">외부 링크로 듣기</a>`);
+  if (!t.audio && !t.link) btns.push(`<button type="button" class="btn" disabled>음원 등록 대기 중</button>`);
+  act.innerHTML = btns.join("");
+  const mp = document.getElementById("m-play");
+  if (mp) mp.addEventListener("click", () => playAudio(t.audio, t.title, t.genre));
+  document.getElementById("modal-bg").classList.add("open");
+}
+
+function closeModal() { document.getElementById("modal-bg").classList.remove("open"); }
+document.getElementById("m-close").addEventListener("click", closeModal);
+document.getElementById("modal-bg").addEventListener("click", e => { if (e.target.id === "modal-bg") closeModal(); });
+
+function playAudio(src, title, sub) {
+  player.classList.add("open");
+  if (currentSrc === src) {
+    if (audioEl.paused) audioEl.play().catch(() => {});
+    else audioEl.pause();
+    syncPlayer();
+    return;
+  }
+  currentSrc = src;
+  audioEl.src = src;
+  pTitle.textContent = title;
+  pSub.textContent = sub;
+  pFill.style.width = "0%";
+  audioEl.play().catch(() => {});
+  syncPlayer();
+}
+function syncPlayer() {
+  const playing = !audioEl.paused && !audioEl.ended && Boolean(currentSrc);
+  pToggle.textContent = playing ? "❚❚" : "▶";
+  pDisc.classList.toggle("spin", playing);
+  render();
+}
+pToggle.addEventListener("click", () => { if (!currentSrc) return; if (audioEl.paused) audioEl.play().catch(() => {}); else audioEl.pause(); syncPlayer(); });
+document.getElementById("p-close").addEventListener("click", () => { audioEl.pause(); audioEl.currentTime = 0; currentSrc = ""; player.classList.remove("open"); syncPlayer(); });
+audioEl.addEventListener("play", syncPlayer);
+audioEl.addEventListener("pause", syncPlayer);
+audioEl.addEventListener("ended", () => { pFill.style.width = "100%"; syncPlayer(); });
+audioEl.addEventListener("timeupdate", () => { if (audioEl.duration > 0) pFill.style.width = Math.min(100, (audioEl.currentTime / audioEl.duration) * 100) + "%"; });
+
+document.querySelectorAll(".chip").forEach(ch => {
+  ch.addEventListener("click", () => {
+    document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+    ch.classList.add("active");
+    activeGenre = ch.dataset.genre;
+    render();
+  });
+});
+document.getElementById("search").addEventListener("input", e => { searchQuery = e.target.value; render(); });
+
+fetch("tracks.json")
+  .then(r => r.json())
+  .then(data => { TRACKS = Array.isArray(data) ? data : []; render(); })
+  .catch(() => { TRACKS = []; render(); });
+</script>
+</body>
+</html>
